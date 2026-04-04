@@ -139,17 +139,22 @@ def _build_protected_roots() -> List[str]:
         sys32 = os.path.join(win, "System32")
         syswow = os.path.join(win, "SysWOW64")
         roots += [win, pf, pf2, pd, sys32, syswow,
-                  r"C:\\",              # bare drive root
-                  r"C:\Users",          # all user profiles
+                  r"C:\\",                      # bare drive root
+                  # C:\Users itself is NOT blocked — individual profiles are fine.
+                  # Only block the shared/system pseudo-profiles:
+                  r"C:\Users\Public",
+                  r"C:\Users\Default",
+                  r"C:\Users\Default User",
+                  r"C:\Users\All Users",
                   r"C:\Recovery",
                   r"C:\$Recycle.Bin",
                   r"C:\Boot",
                   r"C:\EFI",
                   ]
-        # Add current user's AppData
+        # Add current user's AppData (roaming + local) — sensitive config area
         appdata = os.environ.get("APPDATA", "")
         localappdata = os.environ.get("LOCALAPPDATA", "")
-        if appdata:    roots.append(appdata)
+        if appdata:      roots.append(appdata)
         if localappdata: roots.append(localappdata)
 
     elif p == "darwin":
